@@ -1,0 +1,243 @@
+import java.util.Objects;
+import java.util.Random;
+import java.util.UUID;
+
+class InfoPropietario {
+    private String nombre;
+    private String curp;
+
+    public InfoPropietario(String nombre, String curp) {
+        this.nombre = nombre;
+        this.curp = curp;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public String getCurp() {
+        return curp;
+    }
+
+    @Override
+    public String toString() {
+        return nombre + " (CURP: " + curp + ")";
+    }
+}
+
+class Bateria {
+    private String tipo;
+    private int anioFabricacion;
+    private String fabricante;
+    private double nivel;
+
+    public Bateria(String tipo, int anioFabricacion, String fabricante, double nivelInicial) {
+        this.tipo = tipo;
+        this.anioFabricacion = anioFabricacion;
+        this.fabricante = fabricante;
+        this.nivel = nivelInicial;
+    }
+
+    public void consumir(double cantidad) {
+        this.nivel -= cantidad;
+        if (this.nivel < 0) {
+            this.nivel = 0;
+        }
+    }
+
+    public void recargar(double cantidad) {
+        this.nivel += cantidad;
+        if (this.nivel > 100) {
+            this.nivel = 100;
+        }
+    }
+
+    public double getNivel() {
+        return nivel;
+    }
+
+    public String getTipo() {
+        return tipo;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Batería[tipo=%s, fabricante=%s, año=%d, nivel=%.1f%%]",
+                tipo, fabricante, anioFabricacion, nivel);
+    }
+}
+
+class Robot {
+    private final UUID id;
+    private String nombre;
+    private String categoria;
+    private double peso;
+    private double velocidadMaxima;
+    private InfoPropietario propietario;
+    private Bateria bateria;
+    private double velocidadActual;
+    private double distanciaRecorrida;
+
+    private static int totalRobots = 0;
+    private static final Random RANDOM = new Random();
+
+    public Robot(String nombre, String categoria, double peso, double velocidadMaxima,
+                 InfoPropietario propietario, Bateria bateria) {
+        this.id = UUID.randomUUID();
+        this.nombre = nombre;
+        this.categoria = categoria;
+        this.peso = peso;
+        this.velocidadMaxima = velocidadMaxima;
+        this.propietario = propietario;
+        this.bateria = bateria;
+        this.velocidadActual = 0;
+        this.distanciaRecorrida = 0;
+        totalRobots++;
+    }
+
+    public void cambiarVelocidad(double nuevaVelocidad) {
+        if (nuevaVelocidad < 0) {
+            nuevaVelocidad = 0;
+        } else if (nuevaVelocidad > velocidadMaxima) {
+            nuevaVelocidad = velocidadMaxima;
+        }
+        this.velocidadActual = nuevaVelocidad;
+    }
+
+    public void detener() {
+        this.velocidadActual = 0;
+    }
+
+    public void avanzar(double segundos) {
+        double distancia = velocidadActual * segundos;
+        this.distanciaRecorrida += distancia;
+        double consumo = 1.0 + RANDOM.nextDouble() * 4.0;
+        bateria.consumir(consumo);
+    }
+
+    public void recargarBateria(double cantidad) {
+        bateria.recargar(cantidad);
+    }
+
+    public boolean estaOperativo() {
+        return bateria.getNivel() > 0;
+    }
+
+    public double consultarEnergiaRestante() {
+        return bateria.getNivel();
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public double getDistanciaRecorrida() {
+        return distanciaRecorrida;
+    }
+
+    public double getVelocidadActual() {
+        return velocidadActual;
+    }
+
+    public static int getTotalRobots() {
+        return totalRobots;
+    }
+
+    @Override
+    public String toString() {
+        return String.format(
+                "Robot[id=%s, nombre=%s, categoria=%s, peso=%.1fkg, velActual=%.1f/%.1f, " +
+                        "distancia=%.1fm, dueño=%s, %s]",
+                id, nombre, categoria, peso, velocidadActual, velocidadMaxima,
+                distanciaRecorrida, propietario, bateria);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Robot otro = (Robot) obj;
+        return Objects.equals(this.id, otro.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+}
+
+public class BattleBotAllInOne {
+    public static void main(String[] args) {
+        Random random = new Random();
+
+        InfoPropietario duenio1 = new InfoPropietario("Ana Torres", "TOAA000101MDFXXX01");
+        Bateria bateria1 = new Bateria("Li-Po", 2023, "PowerCell", 100.0);
+        Robot robot1 = new Robot("Titán", "Peso pesado", 55.0, 12.0, duenio1, bateria1);
+
+        InfoPropietario duenio2 = new InfoPropietario("Luis Pérez", "PELU990512HDFXXX02");
+        Bateria bateria2 = new Bateria("Li-Ion", 2022, "VoltMax", 100.0);
+        Robot robot2Original = new Robot("Rayo", "Peso medio", 30.0, 20.0, duenio2, bateria2);
+
+        InfoPropietario duenio3 = new InfoPropietario("Marta Ruiz", "RUMA010303MDFXXX03");
+        Bateria bateria3 = new Bateria("Li-Po", 2024, "PowerCell", 100.0);
+        Robot robot3 = new Robot("Escorpión", "Peso ligero", 15.0, 25.0, duenio3, bateria3);
+
+        System.out.println("Robots que participarán en la batalla: " + Robot.getTotalRobots());
+        System.out.println();
+
+        System.out.println("--- Estado inicial ---");
+        System.out.println(robot1);
+        System.out.println(robot2Original);
+        System.out.println(robot3);
+        System.out.println();
+
+        robot1.cambiarVelocidad(random.nextInt(12) + 1);
+        robot1.avanzar(3.0);
+
+        robot2Original.cambiarVelocidad(15.0);
+        robot2Original.avanzar(5.0);
+        robot2Original.detener();
+
+        robot3.cambiarVelocidad(20.0);
+        robot3.avanzar(2.5);
+        robot3.recargarBateria(2.0);
+
+        System.out.println("--- Estado después de la ronda ---");
+        System.out.println(robot1);
+        System.out.println(robot2Original);
+        System.out.println(robot3);
+        System.out.println();
+
+        for (Robot r : new Robot[]{robot1, robot2Original, robot3}) {
+            System.out.println(r.getId() + " operativo: " + r.estaOperativo()
+                    + " | energía restante: " + r.consultarEnergiaRestante());
+        }
+        System.out.println();
+
+        Robot robotFavorito = robot2Original;
+
+        System.out.println("--- Antes de modificar por robotFavorito ---");
+        System.out.println("robot2Original: " + robot2Original);
+
+        robotFavorito.cambiarVelocidad(18.0);
+        robotFavorito.avanzar(1.0);
+
+        System.out.println("--- Después de modificar por robotFavorito ---");
+        System.out.println("robot2Original: " + robot2Original);
+        System.out.println("(El cambio SÍ se refleja: ambas variables apuntan al mismo objeto)");
+        System.out.println();
+
+        InfoPropietario duenio2Copia = new InfoPropietario("Luis Pérez", "PELU990512HDFXXX02");
+        Bateria bateria2Copia = new Bateria("Li-Ion", 2022, "VoltMax", 100.0);
+        Robot robot2Copia = new Robot("Rayo", "Peso medio", 30.0, 20.0, duenio2Copia, bateria2Copia);
+
+        System.out.println("--- Pruebas de equals() ---");
+        System.out.println("robot2Original.equals(robot2Copia): " + robot2Original.equals(robot2Copia)
+                + "  (mismos datos, pero distinto UUID -> false)");
+        System.out.println("robot2Original.equals(robotFavorito): " + robot2Original.equals(robotFavorito)
+                + "  (misma referencia -> true)");
+
+        System.out.println();
+        System.out.println("Total de robots creados en esta ejecución: " + Robot.getTotalRobots());
+    }
+}
