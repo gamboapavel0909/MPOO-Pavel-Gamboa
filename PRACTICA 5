@@ -1,0 +1,118 @@
+import java.io.*;
+import java.util.*;
+
+class Resultado {
+
+    enum TipoEstancia {
+        NORMAL, NOCTURNA, FIN_SEMANA, MIXTA
+    }
+    public static String calcularEstancia(String tipoVehiculo, String fechaEntrada, String horaEntrada, String fechaSalida, String horaSalida) {
+
+        String[] fEntrada = fechaEntrada.split("/");
+        int diaEntrada = Integer.parseInt(fEntrada[0]);
+        int mesEntrada = Integer.parseInt(fEntrada[1]);
+        int anioEntrada = Integer.parseInt(fEntrada[2]);
+        String[] hEntradaArr = horaEntrada.split(":");
+        int horaEnt = Integer.parseInt(hEntradaArr[0]);
+        int minEnt = Integer.parseInt(hEntradaArr[1]);
+        String[] fSalida = fechaSalida.split("/");
+        int diaSalida = Integer.parseInt(fSalida[0]);
+        int mesSalida = Integer.parseInt(fSalida[1]);
+        int anioSalida = Integer.parseInt(fSalida[2]);
+        String[] hSalidaArr = horaSalida.split(":");
+        int horaSal = Integer.parseInt(hSalidaArr[0]);
+        int minSal = Integer.parseInt(hSalidaArr[1]);
+        Calendar calEntrada = Calendar.getInstance();
+        calEntrada.set(anioEntrada, mesEntrada - 1, diaEntrada, horaEnt, minEnt, 0);
+        calEntrada.set(Calendar.MILLISECOND, 0);
+        Calendar calSalida = Calendar.getInstance();
+        calSalida.set(anioSalida, mesSalida - 1, diaSalida, horaSal, minSal, 0);
+        calSalida.set(Calendar.MILLISECOND, 0);
+
+        if (calSalida.compareTo(calEntrada) <= 0) {
+            return "INVALID";
+        }
+
+        long diferenciaMs = calSalida.getTimeInMillis() - calEntrada.getTimeInMillis();
+        double diferenciaHoras = diferenciaMs / (1000.0 * 60 * 60);
+        int horasCobradas = (int) Math.ceil(diferenciaHoras);
+
+        double tarifaPorHora = 0;
+        double tarifaMaxima = 0;
+
+        if (tipoVehiculo.equals("MOTOCICLETA")) {
+            tarifaPorHora = 15.00;
+            tarifaMaxima = 100.00;
+        } else if (tipoVehiculo.equals("AUTOMOVIL")) {
+            tarifaPorHora = 25.00;
+            tarifaMaxima = 180.00;
+        } else if (tipoVehiculo.equals("CAMIONETA")) {
+            tarifaPorHora = 35.00;
+            tarifaMaxima = 250.00;
+        } else if (tipoVehiculo.equals("ELECTRICO")) {
+            tarifaPorHora = 20.00;
+            tarifaMaxima = 150.00;
+        }
+
+        double costoBase = 0;
+        int horasRestantes = horasCobradas;
+        while (horasRestantes > 0) {
+            int horasBloque = Math.min(horasRestantes, 24);
+            double costoBloque = Math.min(horasBloque * tarifaPorHora, tarifaMaxima);
+            costoBase += costoBloque;
+            horasRestantes -= horasBloque;
+        }
+
+        int diaSemanaEntrada = calEntrada.get(Calendar.DAY_OF_WEEK);
+        int diaSemanaSalida = calSalida.get(Calendar.DAY_OF_WEEK);
+        boolean finSemana = diaSemanaEntrada == Calendar.SATURDAY || diaSemanaEntrada == Calendar.SUNDAY
+                || diaSemanaSalida == Calendar.SATURDAY || diaSemanaSalida == Calendar.SUNDAY;
+
+        boolean fechasIguales = diaEntrada == diaSalida && mesEntrada == mesSalida && anioEntrada == anioSalida;
+
+        int minutosEntrada = horaEnt * 60 + minEnt;
+        int minutosSalida = horaSal * 60 + minSal;
+        boolean nocturna = minutosEntrada >= 1200 || minutosSalida < 360 || !fechasIguales;
+
+        double costoFinal = costoBase;
+        if (finSemana) {
+            costoFinal = costoFinal * 1.20;
+        }
+        if (nocturna) {
+            costoFinal = costoFinal * 1.15;
+        }
+        if (tipoVehiculo.equals("ELECTRICO")) {
+            costoFinal = costoFinal * 0.90;
+        }
+
+        TipoEstancia tipoEstancia;
+        if (finSemana && nocturna) {
+            tipoEstancia = TipoEstancia.MIXTA;
+        } else if (finSemana) {
+            tipoEstancia = TipoEstancia.FIN_SEMANA;
+        } else if (nocturna) {
+            tipoEstancia = TipoEstancia.NOCTURNA;
+        } else {
+            tipoEstancia = TipoEstancia.NORMAL;
+        }
+
+        return horasCobradas + " " + String.format(Locale.US, "%.2f", costoFinal) + " " + tipoEstancia;
+    }
+}
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(System.in));
+        BufferedWriter bufferedWriter = new BufferedWriter(new FileWriter(System.getenv("OUTPUT_PATH")));
+
+        String tipoVehiculo = bufferedReader.readLine();
+        String fechaEntrada = bufferedReader.readLine();
+        String horaEntrada = bufferedReader.readLine();
+        String fechaSalida = bufferedReader.readLine();
+        String horaSalida = bufferedReader.readLine();
+        String resultado = Resultado.calcularEstancia(tipoVehiculo, fechaEntrada, horaEntrada, fechaSalida, horaSalida);
+        bufferedWriter.write(resultado);
+        bufferedWriter.newLine();
+        bufferedReader.close();
+        bufferedWriter.close();
+    }
+}
