@@ -1,1 +1,35 @@
+EJERCICIO 1
+//Pavel Gamboa
+public class Helloworld {
+    public static void main(String[] args) {
+        System.out.println("Hello world!");
+    }
+}
+EJERCICIO 2
 
+import java.util.Scanner;
+
+public class CustomHelloWorld {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.print("Escribe tu nombre: ");
+        String nombre = scanner.nextLine();
+
+        System.out.println("hola " + nombre + "!");
+
+        scanner.close();
+    }
+EJERCICIO 3
+/**
+Autor: Pavel Gamboa
+El programa debe mostrar tres mensajes en pantalla.
+**/
+public class DetectivedeErrores {
+    public static void main(String[] args) {
+        System.out.println("Estoy aprendiendo Java");
+        System.out.println("El compilador puede ayudarme");
+        System.out.println("Voy a encontrar todos los errores.");
+    }
+}
+}
