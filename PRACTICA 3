@@ -1,4 +1,5 @@
-Ejericio 1
+Ejercicio 1
+
 import java.io.*;
 import java.math.*;
 import java.security.*;
@@ -17,36 +18,38 @@ class Result {
      */
 
     public static int longestPeak(int[] array) {
-        int n = array.length;
-        int ans = 0;
-        int base = 0;
-
-        while (base < n) {
-            int end = base;
-
-            if (end + 1 < n && array[end + 1] - array[end] > 1) {
-                while (end + 1 < n && array[end + 1] - array[end] > 1) {
-                    end++;
-                }
-
-                if (end + 1 < n && array[end] > array[end + 1]) {
-                    while (end + 1 < n && array[end] > array[end + 1]) {
-                        end++;
-                    }
-                    ans = Math.max(ans, end - base + 1);
-                }
-            }
-
-            base = Math.max(end, base + 1);
+        int max = 0;
+        int i = 1;
+        while (i < array.length - 1) {
+        boolean isPeak = array[i] - array[i - 1] > 1 && array[i] > array[i + 1];
+        if (!isPeak) {
+        i++;
+        continue;
         }
+        int left = i - 2;
+        while (left >= 0 && array[left + 1] - array[left] > 1) {
+        left--;
+        }
+        int right = i + 2;
+        while (right < array.length && array[right] < array[right - 1]) {
+        right++;
+        }
+        int len = right - left - 1;
+        if (len > max) {
+        max = len;
+        }
+        i = right;
+        }
+        return max;
 
-        return ans;
     }
 
 }
 
 public class Solution {
+
     public static void main(String[] args) throws IOException {
+
         BufferedReader bufferedReader =
                 new BufferedReader(new InputStreamReader(System.in));
 
@@ -72,5 +75,290 @@ public class Solution {
 
         bufferedReader.close();
         bufferedWriter.close();
+    }
+}
+
+Ejercicio 2
+
+import java.io.*;
+import java.math.*;
+import java.security.*;
+import java.text.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.regex.*;
+
+class Result {
+
+    /*
+     * Complete the 'comprimir' function below.
+     *
+     * The function is expected to return a STRING.
+     * The function accepts STRING datos as parameter.
+     */
+
+    public static String comprimir(String datos) {
+        if (datos == null || datos.isEmpty()) return "";
+
+        StringBuilder sb = new StringBuilder();
+        int count = 1;
+
+        for (int i = 1; i < datos.length(); i++) {
+            char curr = datos.charAt(i);
+            char prev = datos.charAt(i - 1);
+
+            if (curr != prev || count == 9) {
+                sb.append(count).append(prev);
+                count = 0;
+            }
+            count++;
+        }
+
+        sb.append(count).append(datos.charAt(datos.length() - 1));
+        return sb.toString();
+    }
+
+}
+
+public class Solution {
+    public static void main(String[] args) throws IOException {
+        BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(System.in));
+        BufferedWriter bufferedWriter = new BufferedWriter(new FileWriter(System.getenv("OUTPUT_PATH")));
+
+        String datos = bufferedReader.readLine();
+
+        String result = Result.comprimir(datos);
+
+        bufferedWriter.write(result);
+        bufferedWriter.newLine();
+
+        bufferedReader.close();
+        bufferedWriter.close();
+    }
+}
+
+
+Ejercicio 3
+
+public class cuentabancaria {
+    private String numeroCuenta;
+    private String titular;
+    private double saldo;
+    private boolean activa;
+
+    public cuentabancaria(String numeroCuenta, String titular, double saldo, boolean activa) {
+        this.numeroCuenta = numeroCuenta;
+        this.titular = titular;
+        this.saldo = Math.max(0, saldo);
+        this.activa = activa;
+    }
+
+    public String getNumeroCuenta() {
+        return numeroCuenta;
+    }
+
+    public String getTitular() {
+        return titular;
+    }
+
+    public double getSaldo() {
+        return saldo;
+    }
+
+    public boolean isActiva() {
+        return activa;
+    }
+
+    private boolean esCantidadValida(double cantidad) {
+        return !Double.isNaN(cantidad) && !Double.isInfinite(cantidad) && cantidad > 0;
+    }
+
+    public boolean depositar(double cantidad) {
+        if (!activa || !esCantidadValida(cantidad)) {
+            return false;
+        }
+        saldo += cantidad;
+        return true;
+    }
+
+    public boolean retirar(double cantidad) {
+        if (!activa || !esCantidadValida(cantidad) || cantidad > saldo) {
+            return false;
+        }
+        saldo -= cantidad;
+        return true;
+    }
+
+    @Override
+    public String toString() {
+        String estado = activa ? "Activa" : "Inactiva";
+        return String.format("Cuenta: %s | Titular: %-18s | Saldo: $%.2f | Estado: %s",
+                numeroCuenta, titular, saldo, estado);
+    }
+}
+
+public class cuentabancariaservicio {
+    private cuentabancaria[] cuentas;
+
+    public cuentabancariaservicio() {
+        this.cuentas = new cuentabancaria[] {
+            new cuentabancaria("1001", "Ana López", 5000.00, true),
+            new cuentabancaria("1002", "Carlos Méndez", 2500.00, true),
+            new cuentabancaria("1003", "Sofía Ramírez", 800.00, true),
+            new cuentabancaria("1004", "Jorge Torres", 1200.00, false)
+        };
+    }
+
+    private cuentabancaria buscarCuenta(String numeroCuenta) {
+        if (numeroCuenta == null) {
+            return null;
+        }
+        for (cuentabancaria cuenta : cuentas) {
+            if (cuenta.getNumeroCuenta().equals(numeroCuenta.trim())) {
+                return cuenta;
+            }
+        }
+        return null;
+    }
+
+    public boolean transferir(String cuentaOrigen, String cuentaDestino, double cantidad) {
+        if (cuentaOrigen == null || cuentaDestino == null
+                || cuentaOrigen.trim().equals(cuentaDestino.trim())) {
+            return false;
+        }
+
+        cuentabancaria origen = buscarCuenta(cuentaOrigen);
+        cuentabancaria destino = buscarCuenta(cuentaDestino);
+
+        if (origen == null || destino == null) {
+            return false;
+        }
+
+        if (!origen.isActiva() || !destino.isActiva()) {
+            return false;
+        }
+
+        if (!origen.retirar(cantidad)) {
+            return false;
+        }
+
+        if (!destino.depositar(cantidad)) {
+            origen.depositar(cantidad);
+            return false;
+        }
+
+        return true;
+    }
+
+    public boolean depositar(String cuentaDestino, double cantidad) {
+        cuentabancaria destino = buscarCuenta(cuentaDestino);
+        if (destino == null) {
+            return false;
+        }
+        return destino.depositar(cantidad);
+    }
+
+    public boolean retirar(String cuentaOrigen, double cantidad) {
+        cuentabancaria origen = buscarCuenta(cuentaOrigen);
+        if (origen == null) {
+            return false;
+        }
+        return origen.retirar(cantidad);
+    }
+
+    public void mostrarResumenCuentas() {
+        System.out.println("Estado actual de cuentas");
+        for (cuentabancaria cuenta : cuentas) {
+            System.out.println(cuenta);
+        }
+    }
+}
+
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        cuentabancariaservicio servicio = new cuentabancariaservicio();
+        int opcion = 0;
+
+        do {
+            System.out.println("SISTEMA BANCARIO");
+            System.out.println("1. Transferir dinero");
+            System.out.println("2. Depositar dinero");
+            System.out.println("3. Retirar dinero");
+            System.out.println("4. Salir");
+            System.out.print("Seleccione una opción: ");
+
+            String entradaOpcion = scanner.nextLine().trim();
+            try {
+                opcion = Integer.parseInt(entradaOpcion);
+            } catch (NumberFormatException e) {
+                System.out.println("Opción inválida. Ingrese un número del 1 al 4.");
+                continue;
+            }
+
+            switch (opcion) {
+                case 1:
+                    System.out.print("Número de cuenta origen: ");
+                    String origen = scanner.nextLine();
+                    System.out.print("Número de cuenta destino: ");
+                    String destino = scanner.nextLine();
+                    Double montoTransferencia = leerCantidad(scanner, "Cantidad a transferir: ");
+
+                    if (montoTransferencia != null && servicio.transferir(origen, destino, montoTransferencia)) {
+                        System.out.println("Transferencia realizada con éxito.");
+                    } else {
+                        System.out.println("Error: No se pudo completar la transferencia. Verifique cuentas, estado y saldo.");
+                    }
+                    servicio.mostrarResumenCuentas();
+                    break;
+
+                case 2:
+                    System.out.print("Número de cuenta destino: ");
+                    String cuentaDep = scanner.nextLine();
+                    Double montoDeposito = leerCantidad(scanner, "Cantidad a depositar: ");
+
+                    if (montoDeposito != null && servicio.depositar(cuentaDep, montoDeposito)) {
+                        System.out.println("Depósito realizado con éxito.");
+                    } else {
+                        System.out.println("Error: No se pudo completar el depósito. Verifique la cuenta y la cantidad.");
+                    }
+                    servicio.mostrarResumenCuentas();
+                    break;
+
+                case 3:
+                    System.out.print("Número de cuenta origen: ");
+                    String cuentaRet = scanner.nextLine();
+                    Double montoRetiro = leerCantidad(scanner, "Cantidad a retirar: ");
+
+                    if (montoRetiro != null && servicio.retirar(cuentaRet, montoRetiro)) {
+                        System.out.println("Retiro realizado con éxito.");
+                    } else {
+                        System.out.println("Error: No se pudo completar el retiro. Verifique cuenta, estado y saldo.");
+                    }
+                    servicio.mostrarResumenCuentas();
+                    break;
+
+                case 4:
+                    System.out.println("Saliendo del sistema bancario...");
+                    break;
+
+                default:
+                    System.out.println("Opción no válida. Seleccione entre 1 y 4.");
+            }
+        } while (opcion != 4);
+
+        scanner.close();
+    }
+
+    private static Double leerCantidad(Scanner scanner, String mensaje) {
+        System.out.print(mensaje);
+        String entrada = scanner.nextLine().trim();
+        try {
+            return Double.parseDouble(entrada);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }
